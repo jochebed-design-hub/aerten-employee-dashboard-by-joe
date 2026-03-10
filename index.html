@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aerten – Employees</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
+<style>
+/* ─── RESET ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+button { font-family: inherit; cursor: pointer; }
+a { text-decoration: none; }
+
+/* ─── TOKENS ─── */
+:root {
+  --brand:       #8b1a1a;
+  --brand-bg:    #7a1515;
+  --brand-hover: #6b1010;
+  --red-dot:     #e05252;
+  --green-dot:   #3dba6e;
+  --body-bg:     #f9f9fb;
+  --surface:     #ffffff;
+  --border:      #e8e8ea;
+  --text:        #111114;
+  --muted:       #9696a0;
+  --radius:      10px;
+  --shadow:      0 1px 4px rgba(0,0,0,.07);
+}
+
+/* ─── LAYOUT ─── */
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--body-bg);
+  color: var(--text);
+  display: flex;
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* ══════════════════════════════
+   SIDEBAR
+══════════════════════════════ */
+.sidebar {
+  width: 230px;
+  min-width: 230px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 22px 0 28px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 22px 30px;
+}
+.logo-mark {
+  width: 34px; height: 34px;
+  flex-shrink: 0;
+}
+.logo-name {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: var(--text);
+}
+
+.nav { flex: 1; }
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 22px;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--muted);
+  transition: background .14s, color .14s;
+  border-radius: 0;
+}
+.nav-link:hover { background: #f3f3f5; color: var(--text); }
+.nav-link svg { width: 17px; height: 17px; flex-shrink: 0; stroke: currentColor; }
+
+.nav-link.active-parent {
+  background: var(--brand);
+  color: #fff;
+  border-radius: 9px;
+  margin: 1px 12px;
+  padding: 9px 12px;
+  width: calc(100% - 24px);
+  font-weight: 500;
+}
+.nav-link.active-parent svg { opacity: 1; }
+.nav-link .caret { margin-left: auto; width: 14px; height: 14px; opacity: .7; }
+
+.subnav { padding: 3px 0 5px; }
+.subnav-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 22px 6px 44px;
+  font-size: 12.5px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color .14s;
+}
+.subnav-link::before {
+  content: '';
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+}
+.subnav-link.active { color: #c0392b; font-weight: 500; }
+.subnav-link.active::before { background: #c0392b; }
+.subnav-link:hover { color: var(--text); }
+
+/* ══════════════════════════════
+   MAIN
+══════════════════════════════ */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ── Topbar ── */
+.topbar {
+  height: 62px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 36px;
+  gap: 14px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.topbar-search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.topbar-search svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+.topbar-icons { display: flex; align-items: center; gap: 10px; }
+.icon-btn {
+  width: 36px; height: 36px;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--muted);
+  transition: background .14s;
+}
+.icon-btn:hover { background: #f0f0f2; }
+.icon-btn svg { width: 19px; height: 19px; }
+
+.user-chip {
+  position: relative;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  overflow: visible;
+  cursor: pointer;
+}
+.user-chip img,
+.user-chip .user-fallback {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background: linear-gradient(135deg, #f4a26a 0%, #c0392b 100%);
+}
+.user-chip .u-dot {
+  position: absolute;
+  bottom: 1px; right: 1px;
+  width: 11px; height: 11px;
+  background: var(--green-dot);
+  border-radius: 50%;
+  border: 2px solid #fff;
+}
+
+/* ── Content ── */
+.content {
+  flex: 1;
+  padding: 36px 36px 40px;
+  overflow-y: auto;
+}
+
+/* ── Page header ── */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 26px;
+}
+.page-title-group { display: flex; align-items: center; gap: 12px; }
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+.count-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: #fef2f0;
+  color: #c0392b;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+.count-pill svg { width: 13px; height: 13px; }
+
+.actions { display: flex; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 20px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 500;
+  border: none;
+  transition: background .15s, box-shadow .15s;
+}
+.btn svg { width: 15px; height: 15px; }
+
+.btn-ghost {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+.btn-ghost:hover { background: #f4f4f6; }
+
+.btn-primary {
+  background: var(--brand);
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(139,26,26,.30);
+}
+.btn-primary:hover { background: var(--brand-hover); }
+
+/* ── Tabs ── */
+.tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+.tab-item {
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2.5px solid transparent;
+  margin-bottom: -1px;
+  transition: color .14s, border-color .14s;
+}
+.tab-item:hover { color: var(--text); }
+.tab-item.active { color: #c0392b; border-bottom-color: #c0392b; }
+
+/* ── Table toolbar ── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.search-bar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 18px;
+  color: var(--muted);
+  font-size: 13.5px;
+  box-shadow: var(--shadow);
+}
+.search-bar svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+.filter-btn {
+  display: flex; align-items: center; gap: 7px;
+  padding: 9px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted);
+  box-shadow: var(--shadow);
+  transition: background .14s;
+}
+.filter-btn:hover { background: #f4f4f6; }
+.filter-btn svg { width: 16px; height: 16px; }
+
+.view-toggle {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.vt-btn {
+  padding: 9px 11px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  display: flex; align-items: center;
+  transition: background .14s, color .14s;
+}
+.vt-btn.active { background: #efeff1; color: var(--text); }
+.vt-btn:hover:not(.active) { background: #f6f6f8; }
+.vt-btn svg { width: 17px; height: 17px; }
+
+/* ── Table ── */
+.table-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+table { width: 100%; border-collapse: collapse; }
+
+thead th {
+  padding: 12px 18px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  background: var(--surface);
+}
+thead th:first-child { width: 48px; }
+
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background .12s;
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #fafafa; }
+
+td {
+  padding: 14px 18px;
+  vertical-align: middle;
+}
+td:first-child { width: 48px; }
+
+/* Checkbox */
+.cb {
+  width: 17px; height: 17px;
+  border: 1.5px solid #d2d2d8;
+  border-radius: 5px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  display: block;
+  transition: border-color .14s, background .14s;
+}
+.cb:hover { border-color: #c0392b; }
+.cb:checked { background: #c0392b; border-color: #c0392b; }
+
+/* Avatar */
+.av {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600;
+  overflow: hidden;
+}
+.av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.av .av-dot {
+  position: absolute;
+  bottom: 1px; right: 1px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+}
+
+.emp-cell { display: flex; align-items: center; gap: 13px; }
+.emp-name  { font-size: 14px; font-weight: 500; }
+.emp-email { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+.emp-id { font-size: 13px; color: var(--muted); }
+
+.role-title { font-size: 14px; font-weight: 500; }
+.role-type  { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+/* Status badge */
+.status {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px; font-weight: 500;
+  white-space: nowrap;
+}
+.status .s-dot { width: 7px; height: 7px; border-radius: 50%; }
+.s-active   { background: #d9f7e7; color: #1a7a42; }
+.s-active .s-dot { background: var(--green-dot); }
+.s-inactive { background: #fde9e9; color: #a12020; }
+.s-inactive .s-dot { background: var(--red-dot); }
+
+/* Tags */
+.tags { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.tag {
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: 12px; font-weight: 500;
+  white-space: nowrap;
+}
+.tag-mkt  { background: #fef6e0; color: #946008; }
+.tag-des  { background: #fce8f4; color: #9a1e6e; border: 1px solid #f0c5e4; }
+.tag-pro  { background: #e3f2fd; color: #0c5a96; }
+.tag-eng  { background: #ede9fe; color: #5522b0; }
+.tag-more { background: #f0f0f3; color: var(--muted); padding: 4px 9px; border-radius: 7px; font-size: 12px; font-weight: 500; }
+
+/* More menu */
+.more-btn {
+  width: 30px; height: 30px;
+  border: none; background: transparent;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--muted);
+  transition: background .14s;
+}
+.more-btn:hover { background: #f0f0f2; }
+.more-btn svg { width: 17px; height: 17px; }
+
+/* Help */
+.help-ic {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 15px; height: 15px;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+  font-size: 9px; font-weight: 700;
+  color: var(--muted);
+  margin-left: 5px;
+  cursor: default;
+  vertical-align: middle;
+}
+
+/* ── Pagination ── */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 22px;
+}
+
+.pg-nav {
+  display: flex; align-items: center; gap: 6px;
+  padding: 9px 18px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  font-size: 13.5px; font-weight: 500;
+  color: var(--text);
+  box-shadow: var(--shadow);
+  transition: background .14s;
+}
+.pg-nav:hover { background: #f4f4f6; }
+.pg-nav svg { width: 16px; height: 16px; }
+
+.pg-numbers { display: flex; align-items: center; gap: 3px; }
+.pg-btn {
+  min-width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  border: none; background: transparent;
+  border-radius: 8px;
+  font-size: 13.5px; font-weight: 500;
+  color: var(--muted);
+  transition: background .14s, color .14s;
+}
+.pg-btn:hover { background: #f0f0f2; color: var(--text); }
+.pg-btn.active { background: #c0392b; color: #fff; }
+.pg-ellipsis {
+  min-width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--muted); font-size: 14px;
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<aside class="sidebar">
+  <div class="logo">
+    <!-- Play-button mark with gradient -->
+    <svg class="logo-mark" viewBox="0 0 34 34" fill="none">
+      <defs>
+        <linearGradient id="lg" x1="0" y1="0" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#f5a623"/>
+          <stop offset="50%" stop-color="#e05252"/>
+          <stop offset="100%" stop-color="#8b1a1a"/>
+        </linearGradient>
+      </defs>
+      <polygon points="6,3 31,17 6,31" fill="url(#lg)" rx="2"/>
+    </svg>
+    <span class="logo-name">Aerten</span>
+  </div>
+
+  <nav class="nav">
+    <a class="nav-link" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-link" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="8" cy="9" r="3.5"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="3"/><path d="M22 20c0-3 2-5 2-5"/><path d="M14 14.5a5.5 5.5 0 0 1 3-.5"/></svg>
+      Roles
+    </a>
+    <a class="nav-link active-parent" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Employees
+      <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+    </a>
+    <div class="subnav">
+      <div class="subnav-link active">All Employees</div>
+      <div class="subnav-link">Recent hires</div>
+    </div>
+    <a class="nav-link" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M16 6V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v1"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="9.5" y1="13.5" x2="14.5" y2="13.5"/></svg>
+      Payroll
+    </a>
+    <a class="nav-link" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Reports
+    </a>
+    <a class="nav-link" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      Settings
+    </a>
+  </nav>
+</aside>
+
+<!-- ══════════ MAIN ══════════ -->
+<div class="main">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Search anything here
+    </div>
+    <div class="topbar-icons">
+      <button class="icon-btn" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      </button>
+      <button class="icon-btn" title="Notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </button>
+      <div class="user-chip">
+        <!-- brown-toned avatar placeholder -->
+        <div class="user-fallback" style="background:linear-gradient(135deg,#d4956a,#7a3a22);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;border-radius:50%;">AK</div>
+        <span class="u-dot"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- Page header -->
+    <div class="page-header">
+      <div class="page-title-group">
+        <h1 class="page-title">Employees</h1>
+        <span class="count-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          100
+        </span>
+      </div>
+      <div class="actions">
+        <button class="btn btn-ghost">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Export
+        </button>
+        <button class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Employee
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab-item active">All Employees</div>
+      <div class="tab-item">Teams</div>
+      <div class="tab-item">Roles</div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Search Employee by name, role, ID or any related keywords
+      </div>
+      <button class="filter-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+        Filter
+      </button>
+      <div class="view-toggle">
+        <button class="vt-btn active" title="List view">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </button>
+        <button class="vt-btn" title="Grid view">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th><input type="checkbox" class="cb" /></th>
+            <th>Name</th>
+            <th>Employee ID</th>
+            <th>Role <span class="help-ic">?</span></th>
+            <th>Status</th>
+            <th>Teams</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <!-- 1. Tanner Finsha -->
+          <tr>
+            <td><input type="checkbox" class="cb" /></td>
+            <td>
+              <div class="emp-cell">
+                <div class="av" style="background:#e8d5d5;">
+                  <!-- photo-like avatar -->
+                  <svg width="38" height="38" viewBox="0 0 38 38"><circle cx="19" cy="19" r="19" fill="#d4a09a"/><circle cx="19" cy="15" r="7" fill="#b07070"/><ellipse cx="19" cy="32" rx="12" ry="8" fill="#b07070"/></svg>
+                  <span class="av-dot" style="background:var(--green-dot);"></span>
+                </div>
+                <div>
+                  <div class="emp-name">Tanner Finsha</div>
+                  <div class="emp-email">@Tannerfisher@gmail.com</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="emp-id">#23454GH6J7YT6</span></td>
+            <td><div class="role-title">Product Designer</div><div class="role-type">Full time</div></td>
+            <td><span class="status s-active"><span class="s-dot"></span>Active</span></td>
+            <td><div class="tags"><span class="tag tag-mkt">Marketing</span><span class="tag tag-des">Design</span><span class="tag-more">+1</span></div></td>
+            <td><button class="more-btn"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button></td>
+          </tr>
+
+          <!-- 2. Emeto Winner (EW blue) -->
+          <tr>
+            <td><input type="checkbox" class="cb" /></td>
+            <td>
+              <div class="emp-cell">
+                <div class="av" style="background:#dbeafe; color:#1d4ed8;">
+                  EW
+                  <span class="av-dot" style="background:var(--red-dot);"></span>
+                </div>
+                <div>
+                  <div class="emp-name">Emeto  Winner</div>
+                  <div class="emp-email">Emetowinner@gmail.com</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="emp-id">#23454GH6J7YT6</span></td>
+            <td><div class="role-title">Product Designer</div><div class="role-type">Contract</div></td>
+            <td><span class="status s-active"><span class="s-dot"></span>Active</span></td>
+            <td><div class="tags"><span class="tag tag-pro">Product</span><span class="tag tag-des">Design</span><span class="tag-more">+1</span></div></td>
+            <td><button class="more-btn"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button></td>
+          </tr>
+
+          <!-- 3. Tassy Omah (photo) -->
+          <tr>
+            <td><input type="checkbox" class="cb" /></td>
+            <td>
+              <div class="emp-cell">
+                <div class="av" style="background:#d1fae5;">
+                  <svg width="38" height="38" viewBox="0 0 38 38"><circle cx="19" cy="19" r="19" fill="#a7d8bf"/><circle cx="19" cy="15" r="7" fill="#4a9a72"/><ellipse cx="19" cy="32" rx="12" ry="8" fill="#4a9a72"/></svg>
+                  <span class="av-dot" style="background:var(--green-dot);"></span>
+                </div>
+                <div>
+                  <div class="emp-name">Tassy Omah</div>
+                  <div class="emp-email">Tassyomah@gmail.com</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="emp-id">#23454GH6J7YT6</span></td>
+            <td><div class="role-title">Product Designer</div><div class="role-type">Associate</div></td>
+            <td><span class="status s-inactive"><span class="s-dot"></span>Inactive</span></td>
+            <td><div class="tags"><span class="tag tag-pro">Product</span></div></td>
+            <td><button class="more-btn"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button></td>
+          </tr>
+
+          <!-- 4. James Muriel (JM purple) -->
+          <tr>
+            <td><input type="checkbox" class="cb" /></td>
+            <td>
+              <div class="emp-cell">
+                <div class="av" style="background:#ede9fe; color:#5b21b6;">
+                  JM
+                  <span class="av-dot" style="background:var(--red-dot);"></span>
+                </div>
+                <div>
+                  <div class="emp-name">James Muriel</div>
+                  <div class="emp-email">JamesMuriel@Aerten.finance</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="emp-id">#23454GH6J7YT6</span></td>
+            <td><div class="role-title">Product Designer</div><div class="role-type">Full time</div></td>
+            <td><span class="status s-inactive"><span class="s-dot"></span>Inactive</span></td>
+            <td><div class="tags"><span class="tag tag-eng">Engineering</span><span class="tag tag-des">Design</span></div></td>
+            <td><button class="more-btn"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button></td>
+          </tr>
+
+          <!-- 5. Emeto Winner (EW blue – Frontend) -->
+          <tr>
+            <td><input type="checkbox" class="cb" /></td>
+            <td>
+              <div class="emp-cell">
+                <div class="av" style="background:#dbeafe; color:#1d4ed8;">
+                  EW
+                  <span class="av-dot" style="background:var(--red-dot);"></span>
+                </div>
+                <div>
+                  <div class="emp-name">Emeto  Winner</div>
+                  <div class="emp-email">Emetowinner@gmail.com</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="emp-id">#23454GH6J7YT6</span></td>
+            <td><div class="role-title">Frontend Engineer</div><div class="role-type">Full time</div></td>
+            <td><span class="status s-inactive"><span class="s-dot"></span>Inactive</span></td>
+            <td><div class="tags"><span class="tag tag-pro">Product</span><span class="tag tag-des">Design</span><span class="tag-more">+3</span></div></td>
+            <td><button class="more-btn"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button></td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div><!-- /table-card -->
+
+    <!-- Pagination -->
+    <div class="pagination">
+      <button class="pg-nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+        Previous
+      </button>
+
+      <div class="pg-numbers">
+        <button class="pg-btn active">1</button>
+        <button class="pg-btn">2</button>
+        <button class="pg-btn">3</button>
+        <span class="pg-ellipsis">…</span>
+        <button class="pg-btn">8</button>
+        <button class="pg-btn">9</button>
+        <button class="pg-btn">10</button>
+      </div>
+
+      <button class="pg-nav">
+        Next
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+  // Tab switching
+  document.querySelectorAll('.tab-item').forEach(t =>
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.tab-item').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+    })
+  );
+
+  // Pagination
+  document.querySelectorAll('.pg-btn').forEach(b =>
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.pg-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+    })
+  );
+
+  // View toggle
+  document.querySelectorAll('.vt-btn').forEach(b =>
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.vt-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+    })
+  );
+</script>
+</body>
+</html>
